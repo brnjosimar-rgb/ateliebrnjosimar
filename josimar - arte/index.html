@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JOSIMAR — Encomendas &amp; Pagamentos | Arte Abstrata</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel, Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: {
+              deep: '#072540',
+              mid: '#0D3B66',
+              bright: '#0077B6',
+            },
+            emeraldArt: {
+              deep: '#0D6E58',
+              bright: '#16A34A',
+            },
+            solar: {
+              gold: '#FFB703',
+              light: '#FDE047',
+              orange: '#FB8500',
+              deep: '#EA580C',
+            },
+            xpress: {
+              bg: '#F39200',
+              hover: '#DC8300',
+              red: '#D71920',
+            },
+            atlantico: {
+              bg: '#008EB3',
+              dark: '#006885',
+            },
+            sol: {
+              bg: '#EE7F01',
+              light: '#FBBF24',
+            }
+          },
+          fontFamily: {
+            display: ['"Cinzel"', 'Georgia', 'serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      color: #102538;
+      overflow-x: hidden;
+    }
+
+    /* Camada 1: Fundo Artístico Vibrante + Foto Local img/fundo-arte.jpg */
+    .art-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255, 183, 3, 0.92) 0%, transparent 44%),
+        radial-gradient(circle at 88% 20%, rgba(0, 119, 182, 0.88) 0%, transparent 48%),
+        radial-gradient(circle at 78% 84%, rgba(251, 133, 0, 0.88) 0%, transparent 48%),
+        radial-gradient(circle at 18% 82%, rgba(13, 110, 88, 0.84) 0%, transparent 50%),
+        linear-gradient(135deg, #FFB703 0%, #FB8500 35%, #0077B6 72%, #0D6E58 100%);
+    }
+
+    .art-backdrop-img {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: -2;
+      opacity: 0.48;
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+
+    .art-backdrop-veil {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 224, 130, 0.34) 0%,
+        rgba(0, 119, 182, 0.24) 50%,
+        rgba(251, 133, 0, 0.28) 100%
+      );
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    /* Cartões Translúcidos Luminosos */
+    .glass-card {
+      background: rgba(255, 252, 245, 0.93);
+      border: 2px solid rgba(255, 183, 3, 0.65);
+      box-shadow: 0 20px 44px -10px rgba(7, 37, 64, 0.22);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .hero-glass {
+      background: linear-gradient(160deg, rgba(255, 253, 247, 0.96) 0%, rgba(235, 248, 255, 0.94) 100%);
+    }
+
+    /* Moldura da Assinatura Artística */
+    .signature-frame {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 183, 3, 0.22), transparent 50%),
+        radial-gradient(circle at 85% 80%, rgba(251, 133, 0, 0.22), transparent 50%),
+        linear-gradient(135deg, #072540 0%, #0D3B66 52%, #0D6E58 100%);
+      border: 2px solid #FFB703;
+      box-shadow: 0 12px 28px rgba(7, 37, 64, 0.28);
+    }
+
+    /* Parede e Simulador Realista de Tamanhos */
+    .wall-stage-bg {
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.85), transparent 65%),
+        linear-gradient(180deg, #E2EFF9 0%, #F7E8CE 78%, #DFC6A2 100%);
+    }
+
+    .canvas-sim-frame {
+      border: 5px solid #D49B27;
+      background: linear-gradient(135deg, #0077B6 0%, #FFB703 52%, #FB8500 100%);
+      box-shadow: 0 12px 24px rgba(7, 37, 64, 0.28);
+      transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Resumo Financeiro Azul Profundo + Esmeralda */
+    .summary-royal-box {
+      background:
+        radial-gradient(circle at 92% 12%, rgba(22, 163, 74, 0.28), transparent 48%),
+        linear-gradient(135deg, #072540 0%, #0D3B66 58%, #0D6E58 100%);
+      border: 2px solid #FFB703;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.4s ease forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased py-6 px-3.5 sm:px-6 pb-14 selection:bg-solar-gold selection:text-royal-deep">
+
+  <!-- Camadas de Fundo Artístico -->
+  <div class="art-backdrop" aria-hidden="true"></div>
+  <img
+    src="img/fundo-arte.jpg"
+    alt=""
+    aria-hidden="true"
+    class="art-backdrop-img"
+    onerror="this.style.display='none';"
+  />
+  <div class="art-backdrop-veil" aria-hidden="true"></div>
+
+  <!-- Notificação Toast Flutuante -->
+  <div id="toast"
+       role="status"
+       aria-live="polite"
+       class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none z-50 bg-royal-deep text-solar-light border border-solar-gold px-5 py-3 rounded-full shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-300">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+      <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.2 7.2a1 1 0 01-1.415 0l-3.6-3.6a1 1 0 011.414-1.42l2.893 2.894 6.493-6.494a1 1 0 011.415 0z" clip-rule="evenodd" />
+    </svg>
+    <span id="toast-text">Copiado com sucesso!</span>
+  </div>
+
+  <main class="max-w-3xl mx-auto space-y-6">
+
+    <!-- CABEÇALHO DO ARTISTA -->
+    <header class="glass-card hero-glass rounded-3xl p-5 sm:p-8 text-center animate-fade-up">
+      <!-- Selo Superior -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 border border-amber-400 text-royal-deep text-[11px] font-extrabold uppercase tracking-wider mb-4">
+        <span class="w-2 h-2 rounded-full bg-solar-orange"></span>
+        <span>Ateliê Oficial • Arte Abstrata Original</span>
+      </div>
+
+      <!-- Moldura Panorâmica da Assinatura Artística -->
+      <div class="signature-frame max-w-lg mx-auto rounded-2xl p-4 sm:p-6 mb-5 flex items-center justify-center min-h-[135px] sm:min-h-[165px] relative overflow-hidden">
+        <img
+          id="artist-logo-img"
+          src="img/logo.png"
+          alt="Assinatura Artística Josimar"
+          class="w-full max-h-36 sm:max-h-40 object-contain mx-auto drop-shadow-[0_8px_18px_rgba(0,0,0,0.45)]"
+          onerror="handleLogoFallback(this)"
+        />
+        <div id="logo-fallback" class="hidden flex-col items-center justify-center text-center py-2">
+          <span class="font-display text-3xl sm:text-4xl font-extrabold tracking-widest text-solar-gold">JOSIMAR</span>
+          <span class="text-[11px] text-sky-100 mt-1">Coloca a tua assinatura em <code class="text-solar-light font-bold">img/logo.png</code></span>
+        </div>
+      </div>
+
+      <!-- Nome Completo e Descrição -->
+      <h1 class="font-display text-xl sm:text-3xl font-extrabold text-royal-deep tracking-wide">
+        JOSIMAR LOYDMAR ANTÓNIO JOÃO
+      </h1>
+      <p class="font-serif italic text-lg sm:text-xl font-semibold text-solar-deep mt-1">
+        Artista Plástico • Quadros Abstratos Exclusivos
+      </p>
+
+      <!-- Botões das Redes Sociais com Ícones SVG Oficiais -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 mt-5">
+        <!-- WhatsApp -->
+        <a href="https://wa.me/244941544303" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition-transform hover:-translate-y-0.5">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.475 1.331 4.988L2 22l5.188-1.361a9.927 9.927 0 004.843 1.258h.004c5.515 0 9.969-4.453 9.969-9.969A9.932 9.932 0 0019.086 4.91 9.918 9.918 0 0012.031 2zm5.805 14.244c-.244.688-1.418 1.314-1.969 1.396-.504.075-1.141.107-1.842-.116-.426-.135-.973-.316-1.674-.619-2.947-1.272-4.871-4.241-5.018-4.438-.147-.196-1.198-1.594-1.198-3.041 0-1.447.758-2.158 1.027-2.453.269-.295.588-.368.784-.368.196 0 .392.002.563.01.181.009.423-.069.662.505.245.589.832 2.033.905 2.18.074.147.123.319.025.515-.098.196-.147.319-.294.49-.147.172-.309.383-.441.515-.147.147-.301.307-.129.601.171.295.762 1.257 1.636 2.036 1.124 1.002 2.072 1.313 2.366 1.46.294.147.466.123.638-.074.172-.196.736-.859.932-1.153.196-.295.392-.245.662-.147.269.098 1.716.809 2.01.957.294.147.49.221.563.343.074.123.074.712-.17 1.4z"/>
+          </svg>
+          <span>WhatsApp: 941 544 303</span>
+        </a>
+
+        <!-- Instagram -->
+        <a href="https://instagram.com/brnjosimar7" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-500 via-orange-600 to-pink-600 hover:opacity-95 text-white text-xs font-bold shadow-sm transition-transform hover:-translate-y-0.5">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+          </svg>
+          <span>@brnjosimar7</span>
+        </a>
+
+        <!-- TikTok -->
+        <a href="https://tiktok.com/@brnjosimar7" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-royal-deep hover:bg-royal-mid text-white text-xs font-bold shadow-sm transition-transform hover:-translate-y-0.5">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
+          </svg>
+          <span>@brnjosimar7</span>
+        </a>
+
+        <!-- Facebook -->
+        <a href="https://facebook.com/brnjosimar7" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-royal-bright hover:bg-blue-600 text-white text-xs font-bold shadow-sm transition-transform hover:-translate-y-0.5">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
+          </svg>
+          <span>brnjosimar7</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- PASSO 1: TAMANHO DA TELA, GUIA VISUAL & COMPLEXIDADE -->
+    <section class="glass-card rounded-3xl p-5 sm:p-7 animate-fade-up">
+      <div class="flex items-center gap-3 mb-5">
+        <span class="w-9 h-9 rounded-full bg-gradient-to-br from-solar-orange to-solar-gold text-royal-deep font-display font-extrabold flex items-center justify-center text-sm shadow">1</span>
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-royal-deep">Tamanho da Tela &amp; Complexidade</h2>
+          <p class="text-xs text-slate-600">Escolhe as dimensões do quadro e o nível de detalhe da pintura</p>
+        </div>
+      </div>
+
+      <!-- Opção Única de Estilo: Arte Abstrata -->
+      <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-royal-deep via-royal-mid to-emeraldArt-deep text-white border border-solar-gold mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-solar-gold text-royal-deep flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-xs sm:text-sm font-extrabold block">Estilo: Arte Abstrata</span>
+            <span class="text-[11px] text-amber-200">Pintura original feita à mão com textura e cores vibrantes</span>
+          </div>
+        </div>
+        <button type="button" onclick="showToast('Estilo confirmado: Arte Abstrata')"
+                class="px-3 py-1.5 rounded-full bg-solar-gold text-royal-deep text-xs font-extrabold shadow-sm">
+          Seleccionado
+        </button>
+      </div>
+
+      <!-- Área de Referência Visual de Tamanhos (Simulador na Parede + Foto img/tamanhos.jpg) -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-6">
+        <!-- Parte 1: Simulador Realista na Parede da Sala -->
+        <div id="wall-sim-container" class="md:col-span-7 wall-stage-bg rounded-2xl border border-amber-300/80 p-4 flex flex-col justify-between min-h-[215px]">
+          <div class="flex items-center justify-between text-[11px] font-bold text-royal-deep mb-2">
+            <span>Proporção Real na Parede</span>
+            <span class="px-2 py-0.5 rounded-full bg-white/80 text-royal-bright">Escala vs. Sofá</span>
+          </div>
+
+          <div class="flex-grow flex flex-col items-center justify-end gap-3 pt-2">
+            <div id="canvas-preview" class="canvas-sim-frame flex items-center justify-center relative overflow-hidden" style="width: 92px; height: 118px;">
+              <img src="img/obra1.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-85" onerror="this.style.display='none';" />
+              <span id="frame-dim-label" class="relative z-10 bg-royal-deep/85 text-solar-light text-[10px] font-extrabold px-2 py-0.5 rounded">
+                40 × 60 até 50 × 75 cm
+              </span>
+            </div>
+
+            <!-- Silhueta de Sofá de Sala (2,20 m) -->
+            <div class="w-56 sm:w-64 flex flex-col items-center">
+              <div class="w-full h-7 rounded-t-xl bg-slate-700 text-white text-[10px] font-semibold flex items-center justify-center shadow">
+                Sofá de Referência (2,20 m)
+              </div>
+              <div class="w-[92%] h-1.5 bg-slate-900 rounded-b"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Parte 2: Imagem Local img/tamanhos.jpg (ou img/tamanhos.png) -->
+        <div id="ref-photo-card" class="md:col-span-5 rounded-2xl bg-white border-2 border-solar-gold p-3 flex flex-col items-center justify-between text-center shadow-sm">
+          <div class="w-full h-40 sm:h-44 rounded-xl overflow-hidden bg-amber-50 flex items-center justify-center">
+            <img
+              src="img/tamanhos.jpg"
+              alt="Guia Realista de Tamanhos"
+              class="w-full h-full object-contain"
+              onerror="handleSizesPhotoFallback(this)"
+            />
+          </div>
+          <p class="text-xs font-extrabold text-royal-deep mt-2.5">Guia Realista de Tamanhos</p>
+          <span class="text-[10px] text-slate-500">Comparação visual de medidas</span>
+        </div>
+      </div>
+
+      <!-- Grade Interactiva de Tamanhos e Preços -->
+      <div class="mb-6">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-royal-deep mb-2.5">
+          Selecciona o Tamanho do Quadro
+        </label>
+        <div id="sizes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Calculadora de Taxas Adicionais por Complexidade -->
+      <div class="rounded-2xl bg-sky-50/90 border border-sky-200 p-4 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-1 mb-2.5">
+          <label class="text-xs font-extrabold uppercase tracking-wider text-royal-deep">
+            Taxa Adicional por Complexidade da Pintura
+          </label>
+          <span class="text-[11px] font-semibold text-royal-bright">Soma ao valor da tela</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+          <button type="button" class="preset-btn py-2.5 px-3 rounded-xl border-2 border-royal-bright bg-royal-bright text-white text-xs font-extrabold transition-all" data-extra="0">
+            Padrão (+0 Kz)
+          </button>
+          <button type="button" class="preset-btn py-2.5 px-3 rounded-xl border-2 border-sky-200 bg-white hover:border-royal-bright text-royal-deep text-xs font-extrabold transition-all" data-extra="10000">
+            Textura Extra (+10.000 Kz)
+          </button>
+          <button type="button" class="preset-btn py-2.5 px-3 rounded-xl border-2 border-sky-200 bg-white hover:border-royal-bright text-royal-deep text-xs font-extrabold transition-all" data-extra="20000">
+            Pintura Difícil (+20.000 Kz)
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-sky-200/80">
+          <label for="custom-extra" class="text-xs font-bold text-slate-700">
+            Ou digita um valor personalizado de taxa (Kz):
+          </label>
+          <div class="relative w-full sm:w-44">
+            <input
+              type="number"
+              id="custom-extra"
+              min="0"
+              step="1000"
+              value="0"
+              placeholder="Ex: 20000"
+              class="w-full pl-3 pr-10 py-2 rounded-xl border-2 border-sky-300 bg-white text-sm font-extrabold text-royal-deep focus:outline-none focus:border-solar-orange"
+            />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-slate-500">Kz</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modalidade de Pagamento (Total 100% ou Sinal 50%) -->
+      <div class="grid grid-cols-2 gap-2.5 mb-5">
+        <button type="button" class="split-btn py-3 px-3 rounded-xl border-2 border-emeraldArt-deep bg-emeraldArt-deep text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all" data-mode="total">
+          Pagar Total (100%)
+        </button>
+        <button type="button" class="split-btn py-3 px-3 rounded-xl border-2 border-slate-300 bg-white hover:border-emeraldArt-deep text-royal-deep text-xs sm:text-sm font-extrabold transition-all" data-mode="sinal">
+          Pagar Sinal (50%)
+        </button>
+      </div>
+
+      <!-- Resumo Financeiro Detalhado -->
+      <div class="summary-royal-box rounded-2xl p-4 sm:p-5 text-white space-y-2">
+        <div class="flex justify-between text-xs sm:text-sm text-sky-100">
+          <span>Tamanho seleccionado:</span>
+          <strong id="sum-size" class="text-white">40 × 60 até 50 × 75 cm</strong>
+        </div>
+        <div class="flex justify-between text-xs sm:text-sm text-sky-100">
+          <span>Valor base da tela:</span>
+          <span id="sum-base" class="font-bold">40.000 Kz</span>
+        </div>
+        <div class="flex justify-between text-xs sm:text-sm text-sky-100">
+          <span>Taxa adicional de pintura:</span>
+          <span id="sum-extra" class="font-bold text-amber-300">0 Kz</span>
+        </div>
+        <div class="pt-3 mt-2 border-t border-white/20 flex items-baseline justify-between gap-2">
+          <span id="sum-total-label" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-solar-light">
+            Total a Transferir Agora (100%):
+          </span>
+          <strong id="sum-total" class="font-display text-2xl sm:text-3xl font-extrabold text-solar-gold">
+            40.000 Kz
+          </strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASSO 2: GALERIA DE OBRAS DE REFERÊNCIA -->
+    <section id="gallery-section" class="hidden glass-card rounded-3xl p-5 sm:p-7 animate-fade-up">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="w-9 h-9 rounded-full bg-gradient-to-br from-solar-orange to-solar-gold text-royal-deep font-display font-extrabold flex items-center justify-center text-sm shadow">2</span>
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-royal-deep">Galeria de Obras de Referência</h2>
+          <p class="text-xs text-slate-600">Clica num quadro para usar como inspiração de cores (opcional)</p>
+        </div>
+      </div>
+
+      <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- PASSO 3: COORDENADAS BANCÁRIAS & MULTICAIXA EXPRESS -->
+    <section class="glass-card rounded-3xl p-5 sm:p-7 animate-fade-up">
+      <div class="flex items-center gap-3 mb-4">
+        <span id="step-pay-badge" class="w-9 h-9 rounded-full bg-gradient-to-br from-solar-orange to-solar-gold text-royal-deep font-display font-extrabold flex items-center justify-center text-sm shadow">2</span>
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-royal-deep">Coordenadas Bancárias &amp; Express</h2>
+          <p class="text-xs text-slate-600">Escolhe a via de pagamento e copia os dados com um toque</p>
+        </div>
+      </div>
+
+      <!-- Destinatário Oficial -->
+      <div class="rounded-2xl bg-amber-50 border-2 border-dashed border-solar-orange p-3.5 text-center mb-5">
+        <span class="text-[11px] uppercase tracking-wider font-bold text-slate-600 block">Destinatário Oficial</span>
+        <strong class="text-sm sm:text-base font-extrabold text-royal-deep">JOSIMAR LOYDMAR ANTÓNIO JOÃO</strong>
+      </div>
+
+      <!-- 3 Abas de Pagamento -->
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <!-- Aba 1: Multicaixa express -->
+        <button type="button" class="pay-tab py-2.5 px-2 rounded-xl bg-xpress-bg text-xpress-red font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md ring-2 ring-royal-deep transition-all" data-method="express">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" fill="#FFFFFF"/>
+            <path d="M12 4L13.8 9.2L19 7.5L15.2 12L19 16.5L13.8 14.8L12 20L10.2 14.8L5 16.5L8.8 12L5 7.5L10.2 9.2L12 4Z" fill="#D71920"/>
+          </svg>
+          <span>express</span>
+        </button>
+
+        <!-- Aba 2: Banco Millennium Atlântico -->
+        <button type="button" class="pay-tab py-2.5 px-2 rounded-xl bg-atlantico-bg/80 hover:bg-atlantico-bg text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 opacity-80 transition-all" data-method="atlantico">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <circle cx="12" cy="12" r="7"/>
+            <line x1="12" y1="2" x2="12" y2="22"/>
+          </svg>
+          <span>Atlântico</span>
+        </button>
+
+        <!-- Aba 3: Banco Sol -->
+        <button type="button" class="pay-tab py-2.5 px-2 rounded-xl bg-sol-bg/80 hover:bg-sol-bg text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 opacity-80 transition-all" data-method="sol">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>Banco Sol</span>
+        </button>
+      </div>
+
+      <!-- Painel 1: Multicaixa express -->
+      <div id="panel-express" class="pay-panel rounded-2xl p-5 bg-gradient-to-br from-xpress-bg to-amber-500 text-royal-deep shadow-lg">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="14" fill="#FFFFFF"/>
+              <path d="M16 5L18.4 12.2L25.5 9.8L20.3 16L25.5 22.2L18.4 19.8L16 27L13.6 19.8L6.5 22.2L11.7 16L6.5 9.8L13.6 12.2L16 5Z" fill="#D71920"/>
+              <circle cx="16" cy="16" r="3" fill="#F39200"/>
+            </svg>
+            <span class="font-extrabold text-xl tracking-tight text-xpress-red">multicaixa express</span>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-xpress-red text-white text-[10px] font-extrabold uppercase">Imediato</span>
+        </div>
+
+        <p class="text-xs font-bold mb-1.5">Número Multicaixa Express:</p>
+        <div class="flex items-center justify-between gap-2 bg-white/95 rounded-xl p-3 border border-amber-300">
+          <code class="font-mono text-lg sm:text-xl font-extrabold text-royal-deep select-all">941544303</code>
+          <button type="button" onclick="copyText('941544303', 'Número Express (941544303) copiado!')"
+                  class="px-4 py-2 rounded-lg bg-royal-deep hover:bg-royal-mid text-white text-xs font-extrabold transition-colors shrink-0">
+            Copiar
+          </button>
+        </div>
+      </div>
+
+      <!-- Painel 2: Banco Millennium Atlântico -->
+      <div id="panel-atlantico" class="pay-panel hidden rounded-2xl p-5 bg-gradient-to-br from-atlantico-dark to-atlantico-bg text-white shadow-lg">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-7 h-7 text-white" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6">
+              <circle cx="16" cy="16" r="9"/>
+              <line x1="16" y1="3" x2="16" y2="29"/>
+            </svg>
+            <div>
+              <strong class="text-sm sm:text-base font-extrabold tracking-wide block leading-none">ATLÂNTICO</strong>
+              <span class="text-[10px] text-sky-100">Banco Millennium Atlântico</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-white/20 text-white text-[10px] font-extrabold uppercase">IBAN</span>
+        </div>
+
+        <p class="text-xs font-semibold text-sky-100 mb-1.5">IBAN Banco Atlântico:</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white/95 rounded-xl p-3">
+          <code class="font-mono text-sm sm:text-base font-extrabold text-royal-deep break-all select-all">005500003568352610115</code>
+          <button type="button" onclick="copyText('005500003568352610115', 'IBAN Banco Atlântico copiado!')"
+                  class="w-full sm:w-auto px-4 py-2 rounded-lg bg-atlantico-dark hover:bg-royal-deep text-white text-xs font-extrabold transition-colors shrink-0">
+            Copiar IBAN
+          </button>
+        </div>
+      </div>
+
+      <!-- Painel 3: Banco Sol -->
+      <div id="panel-sol" class="pay-panel hidden rounded-2xl p-5 bg-gradient-to-br from-sol-bg to-amber-400 text-white shadow-lg">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="18" r="14" fill="#FDE047" fill-opacity="0.35"/>
+              <circle cx="18" cy="18" r="10" fill="#FACC15"/>
+              <circle cx="18" cy="18" r="6" fill="#FEF08A"/>
+            </svg>
+            <div>
+              <strong class="text-sm sm:text-base font-extrabold tracking-wide block leading-none">BANCO SOL</strong>
+              <span class="text-[10px] text-amber-50">O banco de todos nós</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-royal-deep/25 text-white text-[10px] font-extrabold uppercase">IBAN</span>
+        </div>
+
+        <p class="text-xs font-semibold text-amber-50 mb-1.5">IBAN Banco Sol:</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white/95 rounded-xl p-3">
+          <code class="font-mono text-sm sm:text-base font-extrabold text-royal-deep break-all select-all">004400007134245014162</code>
+          <button type="button" onclick="copyText('004400007134245014162', 'IBAN Banco Sol copiado!')"
+                  class="w-full sm:w-auto px-4 py-2 rounded-lg bg-royal-deep hover:bg-royal-mid text-white text-xs font-extrabold transition-colors shrink-0">
+            Copiar IBAN
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASSO 4: DADOS DO CLIENTE & CONFIRMAÇÃO NO WHATSAPP -->
+    <section class="glass-card rounded-3xl p-5 sm:p-7 animate-fade-up">
+      <div class="flex items-center gap-3 mb-5">
+        <span id="step-wa-badge" class="w-9 h-9 rounded-full bg-gradient-to-br from-solar-orange to-solar-gold text-royal-deep font-display font-extrabold flex items-center justify-center text-sm shadow">3</span>
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-royal-deep">Confirmar Encomenda no WhatsApp</h2>
+          <p class="text-xs text-slate-600">Preenche os teus dados e envia o pedido + comprovativo</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3.5">
+        <div>
+          <label for="client-name" class="block text-xs font-extrabold text-royal-deep mb-1.5">
+            Nome Completo do Cliente <span class="text-solar-deep">*</span>
+          </label>
+          <input type="text" id="client-name" placeholder="Ex: Ana Paula Mendes"
+                 class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-sm font-medium focus:outline-none focus:border-royal-bright" />
+        </div>
+
+        <div>
+          <label for="client-phone" class="block text-xs font-extrabold text-royal-deep mb-1.5">
+            WhatsApp / Telefone <span class="text-solar-deep">*</span>
+          </label>
+          <input type="tel" id="client-phone" placeholder="Ex: 923 000 000"
+                 class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-sm font-medium focus:outline-none focus:border-royal-bright" />
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <label for="client-notes" class="block text-xs font-extrabold text-royal-deep mb-1.5">
+          Observações / Cores Desejadas (Opcional)
+        </label>
+        <textarea id="client-notes" rows="3" placeholder="Ex: Tons de amarelo ouro, azul cobalto e laranja vibrante..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-sm font-medium focus:outline-none focus:border-royal-bright"></textarea>
+      </div>
+
+      <button type="button" onclick="sendToWhatsApp()"
+              class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-900/25 flex items-center justify-center gap-2.5 transition-all">
+        <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.475 1.331 4.988L2 22l5.188-1.361a9.927 9.927 0 004.843 1.258h.004c5.515 0 9.969-4.453 9.969-9.969A9.932 9.932 0 0019.086 4.91 9.918 9.918 0 0012.031 2zm5.805 14.244c-.244.688-1.418 1.314-1.969 1.396-.504.075-1.141.107-1.842-.116-.426-.135-.973-.316-1.674-.619-2.947-1.272-4.871-4.241-5.018-4.438-.147-.196-1.198-1.594-1.198-3.041 0-1.447.758-2.158 1.027-2.453.269-.295.588-.368.784-.368.196 0 .392.002.563.01.181.009.423-.069.662.505.245.589.832 2.033.905 2.18.074.147.123.319.025.515-.098.196-.147.319-.294.49-.147.172-.309.383-.441.515-.147.147-.301.307-.129.601.171.295.762 1.257 1.636 2.036 1.124 1.002 2.072 1.313 2.366 1.46.294.147.466.123.638-.074.172-.196.736-.859.932-1.153.196-.295.392-.245.662-.147.269.098 1.716.809 2.01.957.294.147.49.221.563.343.074.123.074.712-.17 1.4z"/>
+        </svg>
+        <span>Confirmar Pedido no WhatsApp</span>
+      </button>
+    </section>
+
+    <!-- RODAPÉ -->
+    <footer class="text-center text-xs font-extrabold text-royal-deep pt-2">
+      <p>&copy; <span id="footer-year"></span> JOSIMAR LOYDMAR ANTÓNIO JOÃO • Arte Abstrata • Angola</p>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // TABELA OFICIAL DE TAMANHOS E PREÇOS (PODES EDITAR OS VALORES AQUI)
+    // =========================================================================
+    const WHATSAPP_ARTISTA = "244941544303";
+
+    const TAMANHOS = [
+      { id: "t1", nome: "15 × 21 até 30 × 40 cm", preco: 30000, w: 62, h: 82 },
+      { id: "t2", nome: "40 × 60 até 50 × 75 cm", preco: 40000, w: 88, h: 112 },
+      { id: "t3", nome: "60 × 90 cm",             preco: 50000, w: 108, h: 132 },
+      { id: "t4", nome: "70 × 100 cm",            preco: 75000, w: 124, h: 146 },
+      { id: "t5", nome: "80 × 120 cm",            preco: 80000, w: 142, h: 158 },
+      { id: "t6", nome: "90 × 130 cm",            preco: 110000, w: 164, h: 170 }
+    ];
+
+    const GALERIA_ARQUIVOS = [
+      { titulo: "Obra Abstrata #01", src: "img/obra1.jpg" },
+      { titulo: "Obra Abstrata #02", src: "img/obra2.jpg" },
+      { titulo: "Obra Abstrata #03", src: "img/obra3.jpg" },
+      { titulo: "Obra Abstrata #04", src: "img/obra4.jpg" },
+      { titulo: "Obra Abstrata #05", src: "img/obra5.jpg" },
+      { titulo: "Obra Abstrata #06", src: "img/obra6.jpg" }
+    ];
+
+    const state = {
+      tamanhoAtual: TAMANHOS[1],
+      taxaExtra: 0,
+      modoPagamento: "total",
+      viaPagamento: "Multicaixa express (941544303)",
+      obraReferencia: "Nenhuma seleccionada"
+    };
+
+    let toastTimer = null;
+
+    function formatarKz(valor) {
+      return (valor || 0).toLocaleString("pt-PT") + " Kz";
+    }
+
+    function showToast(mensagem) {
+      const toast = document.getElementById("toast");
+      const textEl = document.getElementById("toast-text");
+      textEl.textContent = mensagem;
+      toast.classList.remove("translate-y-24", "opacity-0");
+      toast.classList.add("translate-y-0", "opacity-100");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("translate-y-24", "opacity-0");
+        toast.classList.remove("translate-y-0", "opacity-100");
+      }, 2600);
+    }
+
+    // Fallback inteligente para img/logo.png -> img/logo.jpg -> Texto Estilizado
+    function handleLogoFallback(imgEl) {
+      if (imgEl.dataset.triedJpg !== "true") {
+        imgEl.dataset.triedJpg = "true";
+        imgEl.src = "img/logo.jpg";
+      } else {
+        imgEl.classList.add("hidden");
+        const fallback = document.getElementById("logo-fallback");
+        fallback.classList.remove("hidden");
+        fallback.classList.add("flex");
+      }
+    }
+
+    // Fallback para img/tamanhos.jpg -> img/tamanhos.png -> Oculta cartão e expande simulador
+    function handleSizesPhotoFallback(imgEl) {
+      if (imgEl.dataset.triedPng !== "true") {
+        imgEl.dataset.triedPng = "true";
+        imgEl.src = "img/tamanhos.png";
+      } else {
+        const card = document.getElementById("ref-photo-card");
+        const sim = document.getElementById("wall-sim-container");
+        if (card) card.classList.add("hidden");
+        if (sim) {
+          sim.classList.remove("md:col-span-7");
+          sim.classList.add("md:col-span-12");
+        }
+      }
+    }
+
+    // Renderizar Grade de Tamanhos
+    function renderSizes() {
+      const grid = document.getElementById("sizes-grid");
+      grid.innerHTML = TAMANHOS.map(item => {
+        const isSelected = item.id === state.tamanhoAtual.id;
+        const cardClasses = isSelected
+          ? "border-solar-orange bg-gradient-to-r from-amber-50 to-sky-50 ring-2 ring-solar-orange/40 shadow-md"
+          : "border-slate-200 bg-white hover:border-royal-bright";
+
+        return `
+          <button type="button" onclick="selectSize('${item.id}')"
+                  class="p-3.5 rounded-2xl border-2 text-left flex items-center justify-between gap-2 transition-all ${cardClasses}">
+            <span class="text-xs sm:text-sm font-extrabold text-royal-deep">${item.nome}</span>
+            <span class="text-xs sm:text-sm font-extrabold text-emeraldArt-deep shrink-0">${formatarKz(item.preco)}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectSize(id) {
+      const found = TAMANHOS.find(t => t.id === id);
+      if (!found) return;
+      state.tamanhoAtual = found;
+      renderSizes();
+      updateWallPreview();
+      updateSummary();
+    }
+
+    function updateWallPreview() {
+      const frame = document.getElementById("canvas-preview");
+      const label = document.getElementById("frame-dim-label");
+      frame.style.width = state.tamanhoAtual.w + "px";
+      frame.style.height = state.tamanhoAtual.h + "px";
+      label.textContent = state.tamanhoAtual.nome;
+    }
+
+    function updateSummary() {
+      const totalObra = state.tamanhoAtual.preco + state.taxaExtra;
+      const valorAgora = state.modoPagamento === "sinal" ? Math.round(totalObra * 0.5) : totalObra;
+
+      document.getElementById("sum-size").textContent = state.tamanhoAtual.nome;
+      document.getElementById("sum-base").textContent = formatarKz(state.tamanhoAtual.preco);
+      document.getElementById("sum-extra").textContent = "+ " + formatarKz(state.taxaExtra);
+      document.getElementById("sum-total-label").textContent =
+        state.modoPagamento === "sinal"
+          ? "Sinal a Transferir Agora (50%):"
+          : "Total a Transferir Agora (100%):";
+      document.getElementById("sum-total").textContent = formatarKz(valorAgora);
+    }
+
+    // Carregar Galeria de Obras (apenas as imagens existentes na pasta img/)
+    function initGallery() {
+      const grid = document.getElementById("gallery-grid");
+      const section = document.getElementById("gallery-section");
+      let loadedCount = 0;
+
+      GALERIA_ARQUIVOS.forEach(obra => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "gallery-item rounded-2xl overflow-hidden border-2 border-slate-200 bg-white text-left shadow-sm transition-all hover:-translate-y-0.5";
+
+        const img = document.createElement("img");
+        img.src = obra.src;
+        img.alt = obra.titulo;
+        img.className = "w-full h-36 sm:h-40 object-cover block";
+
+        img.onload = () => {
+          loadedCount++;
+          section.classList.remove("hidden");
+          document.getElementById("step-pay-badge").textContent = "3";
+          document.getElementById("step-wa-badge").textContent = "4";
+        };
+
+        img.onerror = () => {
+          card.remove();
+        };
+
+        const caption = document.createElement("div");
+        caption.className = "p-2.5 text-center text-xs font-extrabold text-royal-deep";
+        caption.textContent = obra.titulo;
+
+        card.appendChild(img);
+        card.appendChild(caption);
+
+        card.onclick = () => {
+          document.querySelectorAll(".gallery-item").forEach(el => {
+            el.classList.remove("border-solar-orange", "ring-2", "ring-solar-orange/40");
+            el.classList.add("border-slate-200");
+          });
+          card.classList.remove("border-slate-200");
+          card.classList.add("border-solar-orange", "ring-2", "ring-solar-orange/40");
+          state.obraReferencia = obra.titulo;
+          showToast("Referência seleccionada: " + obra.titulo);
+        };
+
+        grid.appendChild(card);
+      });
+    }
+
+    // Eventos de Taxas Adicionais
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach(b => {
+          b.className = "preset-btn py-2.5 px-3 rounded-xl border-2 border-sky-200 bg-white hover:border-royal-bright text-royal-deep text-xs font-extrabold transition-all";
+        });
+        btn.className = "preset-btn py-2.5 px-3 rounded-xl border-2 border-royal-bright bg-royal-bright text-white text-xs font-extrabold transition-all";
+        state.taxaExtra = Number(btn.dataset.extra) || 0;
+        document.getElementById("custom-extra").value = state.taxaExtra;
+        updateSummary();
+      });
+    });
+
+    document.getElementById("custom-extra").addEventListener("input", e => {
+      document.querySelectorAll(".preset-btn").forEach(b => {
+        b.className = "preset-btn py-2.5 px-3 rounded-xl border-2 border-sky-200 bg-white hover:border-royal-bright text-royal-deep text-xs font-extrabold transition-all";
+      });
+      state.taxaExtra = Math.max(0, Number(e.target.value) || 0);
+      updateSummary();
+    });
+
+    // Eventos Modalidade (100% Total vs 50% Sinal)
+    document.querySelectorAll(".split-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".split-btn").forEach(b => {
+          b.className = "split-btn py-3 px-3 rounded-xl border-2 border-slate-300 bg-white hover:border-emeraldArt-deep text-royal-deep text-xs sm:text-sm font-extrabold transition-all";
+        });
+        btn.className = "split-btn py-3 px-3 rounded-xl border-2 border-emeraldArt-deep bg-emeraldArt-deep text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all";
+        state.modoPagamento = btn.dataset.mode;
+        updateSummary();
+      });
+    });
+
+    // Eventos Abas de Pagamento
+    document.querySelectorAll(".pay-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".pay-tab").forEach(t => {
+          t.classList.remove("ring-2", "ring-royal-deep", "shadow-md");
+          t.classList.add("opacity-80");
+        });
+        tab.classList.add("ring-2", "ring-royal-deep", "shadow-md");
+        tab.classList.remove("opacity-80");
+
+        document.querySelectorAll(".pay-panel").forEach(p => p.classList.add("hidden"));
+        const method = tab.dataset.method;
+        document.getElementById("panel-" + method).classList.remove("hidden");
+
+        if (method === "express") state.viaPagamento = "Multicaixa express (941544303)";
+        if (method === "atlantico") state.viaPagamento = "Banco Atlântico (IBAN 005500003568352610115)";
+        if (method === "sol") state.viaPagamento = "Banco Sol (IBAN 004400007134245014162)";
+      });
+    });
+
+    // Copiar Texto (compatível com iFrame e Mobile)
+    function copyText(text, message) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast(message);
+      } catch (err) {
+        showToast("Selecciona e copia manualmente.");
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // Enviar Encomenda Formatada para o WhatsApp
+    function sendToWhatsApp() {
+      const nome = document.getElementById("client-name").value.trim();
+      const telefone = document.getElementById("client-phone").value.trim();
+      const observacoes = document.getElementById("client-notes").value.trim();
+
+      if (!nome) {
+        showToast("Por favor, preenche o teu nome completo.");
+        document.getElementById("client-name").focus();
+        return;
+      }
+
+      if (!telefone) {
+        showToast("Por favor, preenche o teu WhatsApp ou telefone.");
+        document.getElementById("client-phone").focus();
+        return;
+      }
+
+      const totalObra = state.tamanhoAtual.preco + state.taxaExtra;
+      const valorTransferir = state.modoPagamento === "sinal" ? Math.round(totalObra * 0.5) : totalObra;
+      const modalidadeTexto = state.modoPagamento === "sinal" ? "Sinal (50%)" : "Total (100%)";
+
+      let mensagem = `🎨 *NOVA ENCOMENDA DE QUADRO — JOSIMAR*\n\n`;
+      mensagem += `👤 *Cliente:* ${nome}\n`;
+      mensagem += `📱 *Contacto:* ${telefone}\n`;
+      mensagem += `🖌️ *Estilo:* Arte Abstrata\n`;
+      mensagem += `📐 *Tamanho:* ${state.tamanhoAtual.nome}\n`;
+      mensagem += `🖼️ *Obra de Referência:* ${state.obraReferencia}\n`;
+      mensagem += `💰 *Valor Base:* ${formatarKz(state.tamanhoAtual.preco)}\n`;
+      mensagem += `➕ *Taxa Adicional:* ${formatarKz(state.taxaExtra)}\n`;
+      mensagem += `💳 *Modalidade:* ${modalidadeTexto}\n`;
+      mensagem += `✅ *Valor a Transferir:* ${formatarKz(valorTransferir)}\n`;
+      mensagem += `🏦 *Via de Pagamento:* ${state.viaPagamento}\n`;
+      if (observacoes) {
+        mensagem += `📝 *Observações / Cores:* ${observacoes}\n`;
+      }
+      mensagem += `\n📎 _Envio em anexo o comprovativo de pagamento._`;
+
+      const waUrl = `https://wa.me/${WHATSAPP_ARTISTA}?text=${encodeURIComponent(mensagem)}`;
+      showToast("A abrir o WhatsApp...");
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
+
+    // Inicialização
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+    renderSizes();
+    updateWallPreview();
+    updateSummary();
+    initGallery();
+  </script>
+</body>
+</html>
